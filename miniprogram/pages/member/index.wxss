@@ -1,0 +1,8 @@
+.member { padding: 24rpx; }
+.hero { text-align: center; }
+.bal { font-size: 80rpx; font-weight: 700; color: #e95c1a; }
+.card { margin-bottom: 16rpx; }
+.name { font-weight: 700; margin-bottom: 8rpx; }
+.row { display: flex; justify-content: space-between; }
+.plusn { color: #e95c1a; }
+.minus { color: #8a8178; }

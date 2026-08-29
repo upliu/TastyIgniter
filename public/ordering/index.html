@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>萨莉亚点餐演示</title>
+  <style>
+    :root { --orange:#E95C1A; --soft:#FFF4EC; --text:#2B2B2B; --line:#F0E6DC; --muted:#8A8178; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:var(--soft); color:var(--text); }
+    #app { max-width: 430px; margin: 0 auto; min-height: 100vh; background: var(--soft); position: relative; }
+    header { background: var(--orange); color:#fff; padding:14px 16px; font-weight:700; }
+    .page { padding:16px 16px 90px; }
+    .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; }
+    .btn { background:var(--orange); color:#fff; border:0; border-radius:999px; padding:12px 16px; width:100%; font-weight:600; cursor:pointer; }
+    .ghost { background:#fff; color:var(--orange); border:1px solid var(--orange); }
+    .muted { color:var(--muted); font-size:13px; }
+    .price { color:var(--orange); font-weight:700; }
+    .modes .card { display:flex; gap:12px; align-items:center; cursor:pointer; }
+    .emoji { font-size:28px; width:52px; height:52px; border-radius:10px; background:var(--soft); display:flex; align-items:center; justify-content:center; }
+    .guests { display:flex; flex-wrap:wrap; gap:8px; }
+    .guest { width:40px; height:40px; border-radius:8px; background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .guest.on { background:var(--orange); color:#fff; }
+    .search { width:100%; border:0; border-radius:999px; padding:10px 14px; }
+    .menu-wrap { display:flex; min-height: 62vh; background:#fff; border-radius:12px; overflow:hidden; }
+    .cats { width:78px; background:#fff8f2; }
+    .cat { padding:12px 8px; font-size:12px; color:var(--muted); cursor:pointer; }
+    .cat.on { background:#fff; color:var(--orange); font-weight:700; }
+    .dishes { flex:1; padding:8px; }
+    .dish { display:flex; gap:8px; align-items:center; padding:8px 4px; }
+    .plus { width:24px; height:24px; border-radius:50%; background:var(--orange); color:#fff; border:0; }
+    .cart { position:sticky; bottom:12px; background:#2b2b2b; color:#fff; border-radius:999px; padding:10px 12px 10px 18px; display:flex; justify-content:space-between; align-items:center; }
+    .go { background:var(--orange); border:0; color:#fff; border-radius:999px; padding:8px 16px; }
+    input, select { width:100%; padding:10px 0; border:0; border-bottom:1px solid var(--line); margin:6px 0; background:transparent; }
+    .row { display:flex; justify-content:space-between; padding:6px 0; }
+    .tabs { display:flex; gap:8px; margin-bottom:12px; }
+    .tab { background:#fff; border-radius:999px; padding:6px 10px; cursor:pointer; font-size:13px; }
+    .tab.on { background:var(--orange); color:#fff; }
+    .bar { position:sticky; bottom:0; background:#fff; display:flex; }
+    .bar button { flex:1; border:0; background:#fff; padding:12px; color:var(--muted); }
+    .bar button.on { color:var(--orange); font-weight:700; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const API = '/api';
+    const state = {
+      view: 'home',
+      token: '',
+      points: 0,
+      locations: [],
+      location: null,
+      table: null,
+      guests: 2,
+      orderType: 'dinein',
+      session: null,
+      q: '',
+      categories: [],
+      cart: [],
+      quote: null,
+      usePoints: false,
+      address: { contact_name:'演示顾客', telephone:'13800138000', address:'淮海中路100号' },
+      pickupAt: '',
+      orders: [],
+      ledger: [],
+      balance: {},
+      lastOrder: null,
+    };
+
+    async function api(path, opts={}) {
+      const res = await fetch(API + path, {
+        method: opts.method || 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: state.token ? 'Bearer ' + state.token : '',
+        },
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || '请求失败');
+      return data;
+    }
+
+    async function boot() {
+      const login = await api('/wechat/login', { method:'POST', body:{ code:'mock-h5' } });
+      state.token = login.token;
+      state.points = login.points;
+      state.locations = (await api('/dinein/locations')).data;
+      const boot = await api('/dinein/bootstrap?location_id=1&table_id=1');
+      state.location = boot.location;
+      state.table = boot.table;
+      const d = new Date(Date.now() + 20*60000);
+      state.pickupAt = d.toISOString().slice(0,16).replace('T',' ');
+      render();
+    }
+
+    function cartTotal() {
+      return state.cart.reduce((s,i)=>s+i.price*i.qty,0);
+    }
+    function cartCount() {
+      return state.cart.reduce((s,i)=>s+i.qty,0);
+    }
+
+    function render() {
+      const el = document.getElementById('app');
+      const views = { home, landing, table, stores, address, pickup, menu, confirm, result, orders, member };
+      el.innerHTML = `<header>萨莉亚点餐</header>${(views[state.view]||home)()}
+        <div class="bar">
+          <button class="${['home','landing','table','stores','address','pickup','menu','confirm'].includes(state.view)?'on':''}" onclick="go('home')">点餐</button>
+          <button class="${state.view==='orders'?'on':''}" onclick="loadOrders()">订单</button>
+          <button class="${state.view==='member'?'on':''}" onclick="loadMember()">会员</button>
+        </div>`;
+    }
+
+    function home() {
+      return `<div class="page modes">
+        <div class="card"><div class="muted">SAIZERIYA</div><h2 style="margin:6px 0">萨莉亚点餐</h2>
+        <div class="muted">低摩擦、先付后吃。当前积分 ${state.points}</div></div>
+        <div class="card" onclick="go('landing')"><div class="emoji">🍽️</div><div><b>堂食扫码</b><div class="muted">扫描桌上二维码</div></div></div>
+        <div class="card" onclick="startOff('delivery')"><div class="emoji">🛵</div><div><b>外卖配送</b><div class="muted">选店填地址</div></div></div>
+        <div class="card" onclick="startOff('collection')"><div class="emoji">🛍️</div><div><b>到店自取</b><div class="muted">选店选时间</div></div></div>
+      </div>`;
+    }
+    function landing() {
+      return `<div class="page" style="text-align:center;padding-top:60px">
+        <div style="font-size:56px">📷</div><h3>请扫描桌上二维码</h3>
+        <p class="muted">演示可直接进入 A1 桌</p>
+        <button class="btn" onclick="go('table')">演示：进入 A1 桌</button>
+      </div>`;
+    }
+    function table() {
+      return `<div class="page"><div class="card"><div class="muted">门店</div><b>${state.location?.name||''}</b>
+        <div class="muted">${state.location?.address||''}</div><div class="price" style="margin-top:8px">桌号 ${state.table?.name||'A1'}</div></div>
+        <div class="muted" style="margin:12px 0">就餐人数</div>
+        <div class="guests">${[1,2,3,4,5,6,7,8].map(n=>`<div class="guest ${state.guests===n?'on':''}" onclick="state.guests=${n};render()">${n}</div>`).join('')}</div>
+        <button class="btn" onclick="openSession()">开始点餐</button></div>`;
+    }
+    function stores() {
+      return `<div class="page">${state.locations.map(s=>`<div class="card" onclick="pickStore(${s.id})"><b>${s.name}</b><div class="muted">${s.address}</div>
+        <div class="price">${state.orderType==='delivery'?'起送 ¥'+s.min_delivery_amount+' · 配送费 ¥'+s.delivery_fee:'约 '+s.collection_lead_minutes+' 分钟后可取'}</div></div>`).join('')}</div>`;
+    }
+    function address() {
+      return `<div class="page"><div class="card">
+        <input value="${state.address.contact_name}" oninput="state.address.contact_name=this.value" />
+        <input value="${state.address.telephone}" oninput="state.address.telephone=this.value" />
+        <input value="${state.address.address}" oninput="state.address.address=this.value" />
+        <button class="btn" onclick="saveAddress()">保存并进入菜单</button></div></div>`;
+    }
+    function pickup() {
+      return `<div class="page"><div class="card"><b>${state.location?.name||''}</b>
+        <input value="${state.address.telephone}" oninput="state.address.telephone=this.value" />
+        <input value="${state.pickupAt}" oninput="state.pickupAt=this.value" />
+        <button class="btn" onclick="go('menu');loadMenus()">进入菜单</button></div></div>`;
+    }
+    function menu() {
+      const q = state.q.trim();
+      const items = q ? state.categories.flatMap(c=>c.items) : null;
+      return `<div class="page">
+        <div class="muted">${headerText()}</div>
+        <input class="search" placeholder="搜索商品名称" value="${state.q}" oninput="onSearch(this.value)" />
+        ${q ? (items.length? items.map(dishRow).join('') : `<p class="muted" style="padding:24px;text-align:center">没有找到「${q}」</p>`)
+          : `<div class="menu-wrap"><div class="cats">${state.categories.map(c=>`<div class="cat">${c.name}</div>`).join('')}</div>
+             <div class="dishes">${state.categories.map(c=>`<div><b>${c.name}</b>${c.items.map(dishRow).join('')}</div>`).join('')}</div></div>`}
+        <div class="cart"><div>已选 ${cartCount()} 件 · <span class="price">¥${cartTotal().toFixed(2)}</span></div>
+        <button class="go" ${cartCount()?'':'disabled'} onclick="doQuote()">去结算</button></div>
+      </div>`;
+    }
+    function dishRow(item) {
+      return `<div class="dish"><div class="emoji">${item.emoji||'🍽️'}</div><div style="flex:1"><b>${item.name}</b><div class="muted">${item.description||''}</div><div class="price">¥${item.price}</div></div>
+        <button class="plus" onclick='addDish(${JSON.stringify(item)})'>+</button></div>`;
+    }
+    function confirm() {
+      const q = state.quote || {};
+      return `<div class="page"><div class="card"><b>${headerText()}</b></div>
+        <div class="card">${(q.items||[]).map(i=>`<div class="row"><span>${i.name} x${i.qty}</span><span>¥${i.subtotal}</span></div>`).join('')}
+        <div class="row muted"><span>小计</span><span>¥${q.items_total}</span></div>
+        ${q.delivery_fee?`<div class="row muted"><span>配送费</span><span>¥${q.delivery_fee}</span></div>`:''}
+        ${q.points_discount?`<div class="row"><span>积分抵扣</span><span>-¥${q.points_discount}</span></div>`:''}</div>
+        <div class="card"><label><input type="checkbox" ${state.usePoints?'checked':''} onchange="togglePoints(this.checked)" /> 使用积分（可用 ${q.points_available}）</label></div>
+        <button class="btn" onclick="pay()">微信支付 ¥${q.payable}</button></div>`;
+    }
+    function result() {
+      const o = state.lastOrder || {};
+      return `<div class="page" style="text-align:center"><div class="emoji" style="margin:20px auto;background:var(--orange);color:#fff">✓</div>
+        <h3>支付成功</h3><div class="muted">订单号 ${o.order_number||''}</div>
+        <div class="card" style="text-align:left">${(o.items||[]).map(i=>`<div class="row"><span>${i.name} x${i.qty}</span><span>¥${i.subtotal}</span></div>`).join('')}
+        <div class="row price"><span>实付</span><span>¥${o.payable}</span></div></div>
+        ${o.order_type==='dinein'?'<button class="btn" onclick="go(\'menu\');loadMenus()">再点一份</button>':''}
+        <button class="btn ghost" style="margin-top:8px" onclick="loadOrders()">查看订单</button></div>`;
+    }
+    function orders() {
+      return `<div class="page">${(state.orders||[]).map(o=>`<div class="card"><div class="row"><b>${o.order_number}</b><span class="price">¥${o.payable}</span></div>
+        <div class="muted">${o.order_type} · ${o.status}</div>${(o.items||[]).map(i=>`<div class="muted">${i.name} x${i.qty}</div>`).join('')}</div>`).join('')||'<p class="muted">暂无订单</p>'}</div>`;
+    }
+    function member() {
+      const b = state.balance || {};
+      return `<div class="page"><div class="card" style="text-align:center"><div class="muted">可用积分</div><div style="font-size:42px;color:var(--orange);font-weight:700">${b.available||0}</div></div>
+        ${(state.ledger||[]).map(r=>`<div class="card"><div class="row"><span>${r.reason}</span><b>${r.delta>0?'+':''}${r.delta}</b></div><div class="muted">${r.created_at}</div></div>`).join('')}</div>`;
+    }
+
+    function headerText() {
+      if (state.orderType==='dinein') return `${state.location?.name||''} · ${state.table?.name||''}桌`;
+      return `${state.location?.name||''} · ${state.orderType==='delivery'?'外卖':'自取'}`;
+    }
+    function go(v){ state.view=v; render(); }
+    function startOff(t){ state.orderType=t; go('stores'); }
+    function pickStore(id){ state.location = state.locations.find(s=>s.id===id); go(state.orderType==='delivery'?'address':'pickup'); }
+    async function openSession(){
+      const res = await api('/dinein/session',{method:'POST', body:{location_id:state.location.id, table_id:state.table.id, guest_count:state.guests}});
+      state.session = res.session; go('menu'); loadMenus();
+    }
+    async function saveAddress(){
+      const res = await api('/dinein/addresses',{method:'POST', body:state.address});
+      state.address.id = res.address.id; go('menu'); loadMenus();
+    }
+    let st=null;
+    function onSearch(v){ state.q=v; render(); clearTimeout(st); st=setTimeout(()=>loadMenus(v.trim()),300); }
+    async function loadMenus(q=''){ const res = await api('/dinein/menus'+(q?('?q='+encodeURIComponent(q)):'')); state.categories=res.categories; render(); }
+    function addDish(item){
+      const found = state.cart.find(i=>i.menu_id===item.id && !item.has_options);
+      if (found) found.qty++;
+      else {
+        const options = (item.options||[]).map(o=>({option_id:o.id, value_ids:o.values?.[0]?[o.values[0].id]:[]}));
+        state.cart.push({menu_id:item.id, name:item.name, price:item.price, qty:1, options});
+      }
+      render();
+    }
+    async function doQuote(){
+      state.quote = await quotePayload();
+      go('confirm');
+    }
+    function payload(){
+      return {
+        order_type: state.orderType,
+        location_id: state.location.id,
+        session_id: state.session?.id,
+        address_id: state.address.id,
+        address: state.address.address,
+        telephone: state.address.telephone,
+        contact_name: state.address.contact_name,
+        pickup_at: state.pickupAt,
+        points: state.usePoints ? 999999 : 0,
+        items: state.cart.map(i=>({menu_id:i.menu_id, qty:i.qty, options:i.options||[]})),
+      };
+    }
+    async function quotePayload(){ return api('/dinein/quote',{method:'POST', body:payload()}); }
+    async function togglePoints(v){ state.usePoints=v; state.quote=await quotePayload(); render(); }
+    async function pay(){
+      try {
+        const res = await api('/dinein/checkout',{method:'POST', body:payload()});
+        state.lastOrder = res.order; state.cart=[]; state.points = (await api('/loyalty/balance')).available;
+        go('result');
+      } catch(e){ alert(e.message); }
+    }
+    async function loadOrders(){ state.orders=(await api('/dinein/orders')).data; go('orders'); }
+    async function loadMember(){ state.balance=await api('/loyalty/balance'); state.ledger=(await api('/loyalty/ledger')).data; go('member'); }
+
+    boot().catch(err => { document.getElementById('app').innerHTML = '<div class="page">'+err.message+'</div>'; });
+  </script>
+</body>
+</html>

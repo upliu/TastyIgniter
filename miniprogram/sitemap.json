@@ -1,0 +1,4 @@
+{
+  "desc": "萨莉亚式点餐小程序",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

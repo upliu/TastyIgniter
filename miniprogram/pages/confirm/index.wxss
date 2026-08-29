@@ -1,0 +1,7 @@
+.confirm { padding: 24rpx 24rpx 180rpx; }
+.card { margin-bottom: 16rpx; }
+.name { font-weight: 700; font-size: 32rpx; }
+.row { display: flex; justify-content: space-between; padding: 10rpx 0; }
+input { border-top: 1rpx solid #f0e6dc; margin-top: 16rpx; padding-top: 16rpx; }
+.paybar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom)); }
+.pay { width: 280rpx; }

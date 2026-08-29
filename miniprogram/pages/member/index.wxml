@@ -1,0 +1,20 @@
+<view class="page member">
+  <view class="hero card">
+    <view class="muted">可用积分</view>
+    <view class="bal">{{balance.available || 0}}</view>
+    <view class="muted">余额 {{balance.balance || 0}} · 冻结 {{balance.frozen || 0}}</view>
+  </view>
+  <view class="card rules">
+    <view class="name">积分规则</view>
+    <view class="muted">注册赠 {{rules.register_bonus}} 分</view>
+    <view class="muted">消费 1 元积 {{rules.earn_per_yuan}} 分（不含配送费）</view>
+    <view class="muted">{{rules.redeem_points_per_yuan}} 分抵 ¥1，最少 {{rules.min_redeem_points}} 分，最多抵 50%</view>
+  </view>
+  <view class="card" wx:for="{{ledger}}" wx:key="id">
+    <view class="row">
+      <text>{{item.reason}}</text>
+      <text class="{{item.delta > 0 ? 'plusn' : 'minus'}}">{{item.delta > 0 ? '+' : ''}}{{item.delta}}</text>
+    </view>
+    <view class="muted">{{item.created_at}}</view>
+  </view>
+</view>

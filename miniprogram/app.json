@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/landing/index",
+    "pages/table/index",
+    "pages/stores/index",
+    "pages/address/index",
+    "pages/pickup/index",
+    "pages/menu/index",
+    "pages/dish/index",
+    "pages/confirm/index",
+    "pages/result/index",
+    "pages/orders/index",
+    "pages/member/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#E95C1A",
+    "navigationBarTitleText": "萨莉亚点餐",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#FFF4EC"
+  },
+  "tabBar": {
+    "color": "#8A8178",
+    "selectedColor": "#E95C1A",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "点餐"
+      },
+      {
+        "pagePath": "pages/orders/index",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/member/index",
+        "text": "会员"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,5 @@
+.address-page { padding: 32rpx; }
+.addr { margin-bottom: 16rpx; }
+.form input { border-bottom: 1rpx solid #f0e6dc; padding: 20rpx 0; }
+.form .btn-primary { margin-top: 28rpx; }
+.name { font-weight: 600; }

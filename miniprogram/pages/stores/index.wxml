@@ -1,0 +1,9 @@
+<view class="page stores">
+  <view class="hint">选择{{orderType === 'delivery' ? '外卖' : '自取'}}门店</view>
+  <view class="card store" wx:for="{{stores}}" wx:key="id" data-id="{{item.id}}" bindtap="pick">
+    <view class="name">{{item.name}}</view>
+    <view class="muted">{{item.address}}</view>
+    <view class="meta" wx:if="{{orderType === 'delivery'}}">起送 ¥{{item.min_delivery_amount}} · 配送费 ¥{{item.delivery_fee}}</view>
+    <view class="meta" wx:else>约 {{item.collection_lead_minutes}} 分钟后可取</view>
+  </view>
+</view>

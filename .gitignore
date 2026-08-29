@@ -16,3 +16,5 @@ node_modules
 
 /storage/clockwork
 /_ide_helper.php
+/database/*.sqlite
+/database/*.sqlite-journal

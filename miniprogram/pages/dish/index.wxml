@@ -1,0 +1,23 @@
+<view class="page dish-page" wx:if="{{dish}}">
+  <view class="hero">{{dish.emoji}}</view>
+  <view class="card">
+    <view class="name">{{dish.name}}</view>
+    <view class="muted">{{dish.description}}</view>
+    <view class="price">¥{{dish.price}}</view>
+    <block wx:for="{{dish.options}}" wx:key="id">
+      <view class="opt-name">{{item.name}}</view>
+      <view class="vals">
+        <view
+          wx:for="{{item.values}}"
+          wx:for-item="val"
+          wx:key="id"
+          class="val {{selected[item.id] === val.id ? 'on' : ''}}"
+          data-oid="{{item.id}}"
+          data-vid="{{val.id}}"
+          bindtap="pick"
+        >{{val.name}}{{val.price ? ' +¥' + val.price : ''}}</view>
+      </view>
+    </block>
+    <view class="btn-primary" bindtap="add">加入购物车</view>
+  </view>
+</view>

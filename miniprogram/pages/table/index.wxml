@@ -1,0 +1,19 @@
+<view class="page table-page">
+  <view class="card">
+    <view class="muted">门店</view>
+    <view class="name">{{location.name}}</view>
+    <view class="muted">{{location.address}}</view>
+    <view class="table-name">桌号 {{table.name}}</view>
+  </view>
+  <view class="label">就餐人数</view>
+  <view class="guests">
+    <view
+      wx:for="{{counts}}"
+      wx:key="*this"
+      class="guest {{guestCount === item ? 'on' : ''}}"
+      data-n="{{item}}"
+      bindtap="setGuests"
+    >{{item}}</view>
+  </view>
+  <view class="btn-primary" bindtap="confirm">开始点餐</view>
+</view>
