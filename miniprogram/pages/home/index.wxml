@@ -1,0 +1,30 @@
+<view class="page home">
+  <view class="hero">
+    <view class="brand">SAIZERIYA</view>
+    <view class="title">萨莉亚点餐</view>
+    <view class="muted">低摩擦、先付后吃。扫桌码或选外卖/自取。</view>
+    <view class="points" wx:if="{{points !== null}}">当前积分 {{points}}</view>
+  </view>
+
+  <view class="card mode" bindtap="goDinein">
+    <view class="emoji">🍽️</view>
+    <view>
+      <view class="name">堂食扫码</view>
+      <view class="muted">扫描桌上二维码，选人数后点餐</view>
+    </view>
+  </view>
+  <view class="card mode" bindtap="goDelivery">
+    <view class="emoji">🛵</view>
+    <view>
+      <view class="name">外卖配送</view>
+      <view class="muted">选门店、填地址，满额起送</view>
+    </view>
+  </view>
+  <view class="card mode" bindtap="goCollection">
+    <view class="emoji">🛍️</view>
+    <view>
+      <view class="name">到店自取</view>
+      <view class="muted">选门店与取餐时间</view>
+    </view>
+  </view>
+</view>

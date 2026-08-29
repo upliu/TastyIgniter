@@ -1,0 +1,17 @@
+<view class="page orders">
+  <view class="tabs">
+    <view class="tab {{type === '' ? 'on' : ''}}" data-t="" bindtap="filter">全部</view>
+    <view class="tab {{type === 'dinein' ? 'on' : ''}}" data-t="dinein" bindtap="filter">堂食</view>
+    <view class="tab {{type === 'delivery' ? 'on' : ''}}" data-t="delivery" bindtap="filter">外卖</view>
+    <view class="tab {{type === 'collection' ? 'on' : ''}}" data-t="collection" bindtap="filter">自取</view>
+  </view>
+  <view class="card" wx:for="{{list}}" wx:key="id">
+    <view class="row">
+      <text>{{item.order_number}}</text>
+      <text class="price">¥{{item.payable}}</text>
+    </view>
+    <view class="muted">{{item.order_type}} · {{item.status}} · {{item.created_at}}</view>
+    <view class="muted" wx:for="{{item.items}}" wx:for-item="dish" wx:key="menu_id">{{dish.name}} x{{dish.qty}}</view>
+  </view>
+  <view class="empty" wx:if="{{list.length === 0}}">暂无订单</view>
+</view>

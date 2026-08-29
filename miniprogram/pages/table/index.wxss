@@ -1,0 +1,7 @@
+.table-page { padding: 32rpx; }
+.name { font-size: 40rpx; font-weight: 700; margin: 8rpx 0; }
+.table-name { margin-top: 20rpx; color: #e95c1a; font-weight: 600; }
+.label { margin: 36rpx 8rpx 16rpx; font-weight: 600; }
+.guests { display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 48rpx; }
+.guest { width: 88rpx; height: 88rpx; line-height: 88rpx; text-align: center; background: #fff; border-radius: 16rpx; }
+.guest.on { background: #e95c1a; color: #fff; }

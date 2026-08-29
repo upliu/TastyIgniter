@@ -48,13 +48,14 @@
     "nunomaduro/collision": "^8.6",
     "phpunit/phpunit": "^12.5.12"
   },
-  "autoload": {
-    "psr-4": {
-      "App\\": "app/",
-      "Database\\Factories\\": "database/factories/",
-      "Database\\Seeders\\": "database/seeders/"
-    }
-  },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/",
+            "Wechat\\Dinein\\": "extensions/wechat/dinein/src/"
+        }
+    },
   "autoload-dev": {
     "psr-4": {
       "Tests\\": "tests/"

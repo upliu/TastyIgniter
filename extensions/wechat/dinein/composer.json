@@ -1,0 +1,32 @@
+{
+  "name": "wechat/ti-ext-dinein",
+  "type": "tastyigniter-package",
+  "description": "WeChat mini-program dine-in, delivery, collection and loyalty APIs.",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Wechat Dinein"
+    }
+  ],
+  "require": {
+    "tastyigniter/core": "^4.4",
+    "tastyigniter/ti-ext-api": "*",
+    "tastyigniter/ti-ext-cart": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Wechat\\Dinein\\": "src/"
+    }
+  },
+  "extra": {
+    "tastyigniter-extension": {
+      "code": "wechat.dinein",
+      "name": "微信扫码点餐",
+      "icon": {
+        "class": "fa fa-qrcode",
+        "color": "#FFF",
+        "backgroundColor": "#E95C1A"
+      }
+    }
+  }
+}

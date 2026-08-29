@@ -63,5 +63,7 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'wechat' => \App\Http\Middleware\AuthenticateWechat::class,
+        'wechat.optional' => \App\Http\Middleware\OptionalWechatAuth::class,
     ];
 }

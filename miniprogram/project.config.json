@@ -1,0 +1,12 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "saizeriya-ordering",
+  "description": "萨莉亚式扫码点餐",
+  "appid": "touristappid",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": false
+  },
+  "compileType": "miniprogram"
+}

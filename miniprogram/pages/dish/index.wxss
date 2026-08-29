@@ -1,0 +1,8 @@
+.dish-page { padding: 24rpx; }
+.hero { font-size: 120rpx; text-align: center; padding: 40rpx 0; }
+.name { font-size: 40rpx; font-weight: 700; }
+.opt-name { margin: 28rpx 0 12rpx; font-weight: 600; }
+.vals { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.val { background: #fff4ec; padding: 12rpx 20rpx; border-radius: 999rpx; }
+.val.on { background: #e95c1a; color: #fff; }
+.btn-primary { margin-top: 40rpx; }

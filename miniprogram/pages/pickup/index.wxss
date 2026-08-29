@@ -1,0 +1,5 @@
+.pickup { padding: 32rpx; }
+.name { font-size: 36rpx; font-weight: 700; margin: 8rpx 0 20rpx; }
+input, .pick { border-bottom: 1rpx solid #f0e6dc; padding: 20rpx 0; }
+.label { margin-top: 24rpx; font-weight: 600; }
+.btn-primary { margin-top: 36rpx; }

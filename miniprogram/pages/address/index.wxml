@@ -1,0 +1,12 @@
+<view class="page address-page">
+  <view class="card addr" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="useAddress">
+    <view class="name">{{item.contact_name}} {{item.telephone}}</view>
+    <view class="muted">{{item.address}}</view>
+  </view>
+  <view class="card form">
+    <input placeholder="联系人" value="{{form.contact_name}}" bindinput="onField" data-k="contact_name" />
+    <input placeholder="手机号" value="{{form.telephone}}" bindinput="onField" data-k="telephone" />
+    <input placeholder="收货地址" value="{{form.address}}" bindinput="onField" data-k="address" />
+    <view class="btn-primary" bindtap="save">保存并进入菜单</view>
+  </view>
+</view>

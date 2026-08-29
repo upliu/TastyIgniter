@@ -1,0 +1,12 @@
+<view class="page pickup">
+  <view class="card">
+    <view class="muted">取餐门店</view>
+    <view class="name">{{locationName}}</view>
+    <input placeholder="联系电话" value="{{telephone}}" bindinput="onPhone" />
+    <view class="label">取餐时间</view>
+    <picker mode="time" value="{{time}}" bindchange="onTime">
+      <view class="pick">{{time || '请选择'}}</view>
+    </picker>
+    <view class="btn-primary" bindtap="confirm">进入菜单</view>
+  </view>
+</view>

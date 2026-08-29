@@ -1,0 +1,7 @@
+<view class="page landing">
+  <view class="scan">📷</view>
+  <view class="title">请扫描桌上二维码</view>
+  <view class="muted">每个桌台有独立桌码，扫码后自动带入门店和桌号</view>
+  <view class="btn-primary" bindtap="scan">立即扫码</view>
+  <view class="btn-ghost" bindtap="demo">演示：进入 A1 桌</view>
+</view>

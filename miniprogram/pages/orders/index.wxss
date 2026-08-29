@@ -1,0 +1,7 @@
+.orders { padding: 24rpx; }
+.tabs { display: flex; gap: 16rpx; margin-bottom: 16rpx; }
+.tab { background: #fff; padding: 10rpx 20rpx; border-radius: 999rpx; }
+.tab.on { background: #e95c1a; color: #fff; }
+.card { margin-bottom: 16rpx; }
+.row { display: flex; justify-content: space-between; font-weight: 600; }
+.empty { text-align: center; color: #8a8178; padding: 80rpx; }

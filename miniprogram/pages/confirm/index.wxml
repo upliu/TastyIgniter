@@ -1,0 +1,27 @@
+<view class="page confirm">
+  <view class="card">
+    <view class="name">{{header}}</view>
+    <view class="muted" wx:if="{{ctx.address}}">{{ctx.address}}</view>
+    <view class="muted" wx:if="{{ctx.pickupAt}}">取餐 {{ctx.pickupAt}}</view>
+  </view>
+  <view class="card">
+    <view class="row" wx:for="{{quote.items}}" wx:key="menu_id">
+      <text>{{item.name}} x{{item.qty}}</text>
+      <text>¥{{item.subtotal}}</text>
+    </view>
+    <view class="row muted"><text>小计</text><text>¥{{quote.items_total}}</text></view>
+    <view class="row muted" wx:if="{{quote.delivery_fee}}"><text>配送费</text><text>¥{{quote.delivery_fee}}</text></view>
+    <view class="row" wx:if="{{quote.points_discount}}"><text>积分抵扣</text><text>-¥{{quote.points_discount}}</text></view>
+  </view>
+  <view class="card">
+    <view class="row">
+      <text>可用积分 {{quote.points_available}}</text>
+      <switch checked="{{usePoints}}" bindchange="togglePoints" color="#E95C1A" />
+    </view>
+    <input placeholder="备注（选填）" bindinput="onComment" />
+  </view>
+  <view class="paybar">
+    <view class="price">¥{{quote.payable}}</view>
+    <view class="btn-primary pay" bindtap="pay">微信支付</view>
+  </view>
+</view>
